@@ -1,0 +1,45 @@
+import { http, HttpResponse } from "msw";
+import { trails } from "./trails";
+import { sessions, users, createSession } from "./users";
+
+function error(status, message) {
+  return HttpResponse.json({ message }, { status });
+}
+
+function validToken(request) {
+  // TODO 4.2: Lee Authorization, comprueba el prefijo "Bearer " y busca el token en sessions.
+  // Devuelve el token si existe y null si falta o es inválido.
+  return null;
+}
+export const handlers = [
+  http.post("/api/login", async ({ request }) => {
+    // TODO 1.1: Lee el JSON. Faltan campos → 400. Credenciales incorrectas → 401.
+    // Si coinciden con un usuario, devuelve { accessToken } usando createSession().
+    return error(501, "Completa el login en MSW");
+  }),
+  http.post("/api/register", async ({ request }) => {
+    // TODO 1.2: Lee name, email y password. Faltan campos → 400. Email repetido → 409.
+    // Añade el usuario y devuelve { accessToken } con estado 201.
+    return error(501, "Completa el registro en MSW");
+  }),
+  http.get("/api/trails", ({ request }) => {
+    // TODO 4.3: Si validToken(request) falla, devuelve un 401 antes de enviar datos.
+
+    return HttpResponse.json(trails);
+  }),
+  http.get("/api/trails/:id", ({ request, params }) => {
+    // TODO 4.3: Protege también la ficha antes de buscar la ruta.
+
+    const trail = trails.find((trail) => trail.id === params.id);
+    return trail ? HttpResponse.json(trail) : error(404, "Ruta no encontrada");
+  }),
+  http.post("/api/logout", ({ request }) => {
+    // TODO 5.1: Comprueba el token (401), elimínalo de sessions y responde 204 sin cuerpo.
+    return error(501, "Completa el logout en MSW");
+  }),
+  // Herramienta de clase. React conserva su token hasta la siguiente petición.
+  http.post("/api/demo/expire", () => {
+    sessions.clear();
+    return new HttpResponse(null, { status: 204 });
+  }),
+];

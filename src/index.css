@@ -1,0 +1,58 @@
+body {
+  background: #f3f6ef;
+  color: #143c31;
+}
+a {
+  color: #14634c;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+.brand,
+h1,
+h2 {
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+.brand {
+  font-size: 1.45rem;
+}
+.panel {
+  max-width: 940px;
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 6px 24px #123c3010;
+}
+.landscape {
+  background:
+    linear-gradient(transparent, #082d28cc),
+    url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1000&q=80")
+      center/cover,
+    #14523e;
+  color: white;
+  min-height: 180px;
+}
+.landscape h2 {
+  font-size: clamp(2rem, 4vw, 3.8rem);
+  line-height: 1;
+}
+img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  background: #d2e3d6;
+}
+article img {
+  height: 42vh;
+}
+small {
+  color: #567166;
+}
+.form-control {
+  margin-top: 5px;
+}
+.btn-success {
+  background: #126149;
+}
