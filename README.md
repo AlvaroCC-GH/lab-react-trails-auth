@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-Abre la URL de localhost que muestra Vite. Pulsa **△ Trail Explorer** y entra en una ficha. En DevTools → Network → Fetch/XHR busca las peticiones a `/api/trails`. MSW arranca antes de React en desarrollo. No necesitas un servidor ni ejecutar msw init.
+Abre la URL de localhost que muestra Vite. Pulsa **△ Trail Explorer** y entra en una ficha. En DevTools → Network filtra por `/api` y busca las peticiones a `/api/trails`. MSW arranca antes de React en desarrollo. No necesitas un servidor ni ejecutar msw init.
 
 - Cuenta de prueba **demo@example.com** con contraseña **123456**. Usa solo datos inventados.
 - Al principio, enviar el formulario muestra un aviso y los handlers pendientes devuelven 501. Es normal.
@@ -45,17 +45,23 @@ En [handlers.js](src/mocks/handlers.js), completa **1.1** y **1.2**. Consulta [u
 3. En el registro, rechaza un correo repetido con 409. Añade la nueva cuenta al array.
 4. Si todo va bien, crea una sesión y responde con `HttpResponse.json` y el estado de la tabla. Devuelve únicamente el token dentro de un objeto.
 
-**Comprueba** el handler desde la consola del navegador en la pestaña de la app, aunque los formularios sigan pendientes.
+**Comprueba** el handler desde la consola del navegador en la pestaña de la app. Importa la instancia de Axios que ya usa el proyecto y envía las credenciales como objeto. Si recargas la página, vuelve a ejecutar la línea del import.
 
 ```js
-await fetch("/api/login", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ email: "demo@example.com", password: "123456" })
-}).then(response => response.json())
+const { api } = await import("/src/services/api.js")
+
+try {
+  const response = await api.post("/login", {
+    email: "demo@example.com",
+    password: "123456"
+  })
+  console.log(response.status, response.data)
+} catch (error) {
+  console.log(error.response?.status, error.response?.data)
+}
 ```
 
-Cambia la contraseña y comprueba el 401 en Network.
+Cambia la contraseña y repite el bloque `try/catch`. Axios rechaza la promesa cuando recibe un 401. Comprueba el estado y el mensaje en la consola.
 
 ## 2. Conecta los formularios · 20 min
 
@@ -73,13 +79,24 @@ En [PrivateRoute](src/components/private-route.jsx), completa **3**. Revisa en A
 
 ## 4. Protege los datos · 20 min
 
-Desde la consola ejecuta `await fetch("/api/trails").then(r => r.status)`. ¿Por qué sigue devolviendo 200?
+En la consola, usa la misma instancia de Axios para pedir las rutas directamente, sin pasar por `privateRequest`. Si has recargado la página, repite el import de la iteración 1.
+
+```js
+try {
+  const response = await api.get("/trails")
+  console.log(response.status)
+} catch (error) {
+  console.log(error.response?.status)
+}
+```
+
+¿Por qué sigue devolviendo 200 aunque hayas protegido las pantallas?
 
 - **4.1** En [api.js](src/services/api.js), añade a las peticiones privadas la cabecera `Authorization: Bearer <token>`. Sustituye `<token>` por el valor de la sesión. Respeta el espacio después de Bearer.
 - **4.2** En [handlers.js](src/mocks/handlers.js), lee la cabecera con `request.headers.get("Authorization")`. Comprueba el prefijo, extrae el token y usa `sessions.has(token)`. Devuelve null si alguna comprobación falla.
 - **4.3** Aplica la comprobación al listado y al detalle. Devuelve 401 antes de acceder a los datos si el token no es válido.
 
-**Comprueba** que el fetch anterior devuelve 401 incluso con sesión iniciada. En Network compara esa petición con la de Axios. Solo la segunda debería incluir el Bearer y recibir 200. Login y registro son públicos.
+**Comprueba** que la llamada directa a `api.get` devuelve 401 incluso con sesión iniciada. En Network compara esa petición con la que hace el listado a través de `privateRequest`. Solo la del listado debería incluir el Bearer y recibir 200. Login y registro son públicos.
 
 ## 5. Cierra la sesión · 15 min
 
