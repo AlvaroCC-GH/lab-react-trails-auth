@@ -12,16 +12,21 @@ export default function App() {
   const [token, setToken] = useState(null);
   function startSession(data) {
     // TODO 2.2: Guarda data.accessToken en el estado. Las rutas de abajo se encargan de navegar.
-    throw new Error("Guarda el token en App");
+    setToken(data.accessToken)
   }
+
   function clearSession() {
     // TODO 5.3: Vacía el token. También reutilizaremos esta función en la iteración 6.
+    setToken(null)
   }
+
   const session = { token, onUnauthorized: clearSession };
   async function handleLogout() {
     // TODO 5.3: Espera a logout(session) y después llama a clearSession().
-    throw new Error("Completa el logout en App");
+    await logout(session)
+    clearSession()
   }
+  
   const catalog = <Navigate to="/trails" replace />;
   return (
     <>
