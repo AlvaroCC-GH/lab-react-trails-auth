@@ -5,7 +5,7 @@ export async function privateRequest(config, { token, onUnauthorized }) {
   // TODO 4.1: Añade config.headers con Authorization y el token en formato Bearer.
   config.headers = {
     ...config.headers,
-    Autorization: `Bearer ${token}`
+    Authorization: `Bearer ${token}`
   }
 
   try {

@@ -18,7 +18,7 @@ export async function logout(session) {
     {
       method: "POST",
       url: "/logout"
-    }
-    sesion
+    },
+    session
   )
 }

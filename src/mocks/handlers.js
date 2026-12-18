@@ -9,14 +9,22 @@ function error(status, message) {
 function validToken(request) {
   // TODO 4.2: Lee Authorization, comprueba el prefijo "Bearer " y busca el token en sessions.
   const authorization = request.headers.get("Authorization")
+  console.log("Authorization:", authorization)
 
-  if (!authorization || !authorization.startWith("Bearer")) {
+  if (!authorization || !authorization.startsWith("Bearer ")) {
+    console.log("ERROR: Invalid authorization format")
     return null
   }
   // Devuelve el token si existe y null si falta o es inválido.
   const token = authorization.slice(7)
 
+  console.log("Received token:", token)
+  console.log("Ative sessions:", [...sessions])
+  console.log("Token exists:", sessions.has(token))
+
+
   if (!sessions.has(token)) {
+    console.log("ERROR: Token not found")
     return null
   }
 
@@ -98,7 +106,7 @@ export const handlers = [
 
     return new HttpResponse(null, { status: 204 });
   }),
-  
+
   // Herramienta de clase. React conserva su token hasta la siguiente petición.
   http.post("/api/demo/expire", () => {
     sessions.clear();
